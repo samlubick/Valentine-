@@ -1,0 +1,236 @@
+import { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Heart, Sparkles } from "lucide-react";
+
+// Drop these royalty-free audio files into your public folder and keep the names:
+// /public/spooky.mp3
+// /public/orchestral.mp3
+// /public/love.mp3
+// /public/celebrate.mp3
+// /public/confetti-pop.mp3
+
+export default function ValentineWebsite() {
+  const [stage, setStage] = useState("spooky");
+  const [dodgeCount, setDodgeCount] = useState(0);
+  const [answer, setAnswer] = useState("");
+  const [showPopup, setShowPopup] = useState(false);
+  const [showProceed, setShowProceed] = useState(false);
+
+  const spookyRef = useRef(null);
+  const orchestralRef = useRef(null);
+  const loveRef = useRef(null);
+  const celebrateRef = useRef(null);
+  const confettiPopRef = useRef(null);
+
+  const dodge = () => setDodgeCount((n) => n + 1);
+
+  // Music control per stage
+  useEffect(() => {
+    const stopAll = () => {
+      [spookyRef, orchestralRef, loveRef, celebrateRef].forEach((r) => {
+        if (r.current) {
+          r.current.pause();
+          r.current.currentTime = 0;
+        }
+      });
+    };
+    stopAll();
+
+    if (stage === "spooky") spookyRef.current?.play();
+    if (stage === "note" || stage === "drum") orchestralRef.current?.play();
+    if (stage === "finale") loveRef.current?.play();
+    if (stage === "yay") celebrateRef.current?.play();
+  }, [stage]);
+
+  useEffect(() => {
+    if (stage === "drum") {
+      const t = setTimeout(() => setShowProceed(true), 5000);
+      return () => clearTimeout(t);
+    }
+  }, [stage]);
+
+  const LoveNote = () => (
+    <div className="space-y-4 text-left">
+      <p className="whitespace-pre-wrap text-rose-900 leading-relaxed">
+        {`Dear Jaxen,
+
+I know we are a little far right now, but I just wanted to take a moment to thank you for how amazing you have been in my life. Not only have you been my rock during this hard time, but you also have lit up the world in a way I almost forgot it could look like. You truly are beautiful, not just in the way you look, but in the way you speak, and the way you think. You live in the most beautiful way possible, and every day I cherish the privilege it is to be with you. You were my first love, and you will be my last love.
+
+Us forever 🍯
+I LOVE YOU.`}
+      </p>
+    </div>
+  );
+
+  const FloatingHearts = () => (
+    <div className="pointer-events-none fixed inset-0 overflow-hidden">
+      {Array.from({ length: 24 }).map((_, i) => (
+        <motion.div
+          key={i}
+          initial={{ y: "110%", x: `${Math.random() * 100}%`, opacity: 0 }}
+          animate={{ y: "-10%", opacity: [0, 1, 1, 0] }}
+          transition={{ duration: 6 + Math.random() * 6, repeat: Infinity, delay: Math.random() * 4, ease: "easeOut" }}
+          className="absolute text-2xl"
+        >
+          💖
+        </motion.div>
+      ))}
+    </div>
+  );
+
+  const ConfettiLoop = () => (
+    <div className="pointer-events-none fixed inset-0 overflow-hidden">
+      {Array.from({ length: 40 }).map((_, i) => (
+        <motion.div
+          key={i}
+          initial={{ y: -20, x: `${Math.random() * 100}%`, rotate: 0, opacity: 0 }}
+          animate={{ y: "110%", rotate: 360, opacity: [0, 1, 1, 0] }}
+          transition={{ duration: 3 + Math.random() * 3, repeat: Infinity, delay: Math.random() * 2, ease: "linear" }}
+          className="absolute w-2 h-4 bg-white rounded"
+        />
+      ))}
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen flex items-center justify-center p-4 bg-black relative">
+      {/* Audio */}
+      <audio ref={spookyRef} src="/spooky.mp3" loop />
+      <audio ref={orchestralRef} src="/orchestral.mp3" loop />
+      <audio ref={loveRef} src="/love.mp3" loop />
+      <audio ref={celebrateRef} src="/celebrate.mp3" loop />
+      <audio ref={confettiPopRef} src="/confetti-pop.mp3" />
+
+      <AnimatePresence mode="wait">
+        {stage === "spooky" && (
+          <motion.div key="spooky" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="w-full max-w-xl">
+            <Card className="rounded-2xl shadow-2xl bg-gradient-to-br from-zinc-900 via-black to-zinc-800 text-white">
+              <CardContent className="p-8 text-center space-y-6">
+                <h1 className="text-3xl md:text-4xl font-bold tracking-wide">JAXEN, I need your help.</h1>
+                <p className="text-zinc-300">Don’t be scared… just a tiny bit 🦇</p>
+
+                <motion.div
+                  onMouseEnter={dodge}
+                  onClick={dodge}
+                  animate={{ x: dodgeCount % 2 === 0 ? 0 : 48, y: dodgeCount % 3 === 0 ? 0 : -16 }}
+                  transition={{ type: "spring", stiffness: 260, damping: 16 }}
+                  className="mx-auto w-fit"
+                >
+                  <button onClick={() => setShowPopup(true)} className="relative group">
+                    <div className="absolute inset-0 blur-xl bg-purple-600/40 rounded-full" />
+                    <div className="relative flex items-center gap-2 rounded-full bg-zinc-900 border border-purple-500 px-6 py-3 shadow-lg">
+                      <span className="text-2xl">🦇</span>
+                      <span className="font-semibold">Continue</span>
+                    </div>
+                  </button>
+                </motion.div>
+
+                <p className="text-xs text-zinc-400">(The bat is shy. Try again 😜)</p>
+              </CardContent>
+            </Card>
+
+            {showPopup && (
+              <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4">
+                <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="w-full max-w-md">
+                  <Card className="rounded-2xl shadow-xl">
+                    <CardContent className="p-6 space-y-4">
+                      <h2 className="text-xl font-semibold">If you want to continue, fill in the blank.</h2>
+                      <label className="block text-sm">Who is the love of your life?</label>
+                      <input value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Type here…" className="w-full rounded-xl border p-3" />
+                      <div className="flex justify-end gap-2">
+                        <Button variant="outline" onClick={() => setShowPopup(false)}>Cancel</Button>
+                        <Button onClick={() => { setShowPopup(false); setStage("note"); }}>Continue</Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              </div>
+            )}
+          </motion.div>
+        )}
+
+        {stage === "note" && (
+          <motion.div key="note" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="w-full max-w-2xl">
+            <Card className="rounded-2xl shadow-xl bg-gradient-to-br from-rose-50 to-pink-100">
+              <CardContent className="p-6 md:p-8 space-y-6">
+                <h2 className="text-2xl font-bold text-rose-700">A note for you 💌</h2>
+                <LoveNote />
+                <div className="flex justify-end">
+                  <Button className="rounded-2xl" onClick={() => setStage("drum")}>Continue →</Button>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
+        {stage === "drum" && (
+          <motion.div key="drum" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="w-full max-w-xl">
+            <Card className="rounded-2xl shadow-xl bg-gradient-to-br from-zinc-900 to-black text-white">
+              <CardContent className="p-8 text-center space-y-6">
+                <div className="text-4xl">🥁🥁🥁</div>
+                <p className="text-lg">Drumroll please…</p>
+                <motion.div className="mx-auto w-48 h-2 bg-zinc-700 rounded-full overflow-hidden">
+                  <motion.div className="h-full bg-pink-500" initial={{ width: 0 }} animate={{ width: "100%" }} transition={{ duration: 5, ease: "linear" }} />
+                </motion.div>
+              </CardContent>
+            </Card>
+
+            {showProceed && (
+              <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4">
+                <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="w-full max-w-md">
+                  <Card className="rounded-2xl shadow-xl">
+                    <CardContent className="p-6 space-y-4 text-center">
+                      <p className="text-lg font-semibold">Proceed to the grand finale</p>
+                      <Button onClick={() => setStage("finale")} className="w-full">YES</Button>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              </div>
+            )}
+          </motion.div>
+        )}
+
+        {stage === "finale" && (
+          <motion.div key="finale" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="w-full max-w-xl relative">
+            <FloatingHearts />
+            <Card className="rounded-2xl shadow-2xl bg-[radial-gradient(circle_at_top,_#ffd6e7,_#ff9ad5,_#ff6fb1)]">
+              <CardContent className="p-8 text-center space-y-6">
+                <div className="flex items-center justify-center gap-2 text-3xl md:text-4xl font-bold text-rose-700">
+                  <Heart className="w-8 h-8 fill-rose-500 text-rose-500" />
+                  <span>Will you be my Valentine, Jaxen?</span>
+                </div>
+                <div className="text-3xl">🌸💖🌸💖🌸💐💞🌷💖🌸</div>
+                <div className="text-sm">(Yes is the right answer 😇)</div>
+
+                <div className="grid grid-cols-2 gap-4 pt-4">
+                  <Button className="rounded-2xl py-6 text-lg shadow-md" onClick={() => setStage("yay")}>Yes 💖</Button>
+                  <motion.div onMouseEnter={dodge} onClick={dodge} animate={{ x: dodgeCount % 2 === 0 ? 0 : 48, y: dodgeCount % 3 === 0 ? 0 : -16 }} transition={{ type: "spring", stiffness: 300, damping: 18 }}>
+                    <Button variant="outline" className="rounded-2xl py-6 text-lg w-full">No 😅</Button>
+                  </motion.div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
+        {stage === "yay" && (
+          <motion.div key="yay" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="w-full max-w-xl relative">
+            <ConfettiLoop />
+            <Card className="rounded-2xl shadow-2xl bg-gradient-to-br from-pink-100 to-rose-100">
+              <CardContent className="p-8 text-center space-y-6">
+                <div className="flex items-center justify-center gap-2 text-3xl md:text-4xl font-bold text-rose-700">
+                  <Sparkles className="w-8 h-8 text-rose-500" />
+                  <span>YAYYYY BABY 😍</span>
+                </div>
+                <p className="text-lg text-rose-800">I will see your cute little face on FaceTime Saturday night for our huge plans.</p>
+                <Button onClick={() => confettiPopRef.current?.play()} className="rounded-2xl">Pop more confetti 🎉</Button>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
